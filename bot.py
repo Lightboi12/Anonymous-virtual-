@@ -60,6 +60,23 @@ FAQ_TEXT = (
     "Open Support and tap 💬 Contact Support."
 )
 
+# Button colours (Bot API 9.4): "primary" = blue, "success" = green, "danger" = red
+def ibtn(text, data, style=None):
+    kwargs = {"text": text, "callback_data": data}
+    if style:
+        kwargs["style"] = style
+    return InlineKeyboardButton(**kwargs)
+
+
+RISK_STYLE = {"safe": "success", "balanced": "primary", "risky": "danger"}
+
+
+def risk_kb(current):
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        ibtn(("✔ " if key == current else "") + cfg["label"], f"risk:{key}", RISK_STYLE[key])
+        for key, cfg in RISK.items()
+    ]])
+
 # ---------------------------------------------------------------- database
 
 def db():
@@ -176,24 +193,24 @@ def signal_text(sig_id, target, confidence, risk):
 
 def reveal_kb(sig_id):
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🔎 Reveal Result", callback_data=f"reveal:{sig_id}")],
-        [InlineKeyboardButton(text="🆘 Support", callback_data="sup:menu")],
+        [ibtn("🔎 Reveal Result", f"reveal:{sig_id}", "primary")],
+        [ibtn("🆘 Support", "sup:menu", "danger")],
     ])
 
 
 def after_kb():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🎯 New Signal", callback_data="newsignal")],
-        [InlineKeyboardButton(text="🆘 Support", callback_data="sup:menu")],
+        [ibtn("🎯 New Signal", "newsignal", "success")],
+        [ibtn("🆘 Support", "sup:menu", "danger")],
     ])
 
 
 def support_kb():
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💬 Contact Support", callback_data="sup:contact")],
-        [InlineKeyboardButton(text="🐞 Report a Problem", callback_data="sup:bug")],
-        [InlineKeyboardButton(text="❓ FAQ", callback_data="sup:faq"),
-         InlineKeyboardButton(text="🎫 My Tickets", callback_data="sup:tickets")],
+        [ibtn("💬 Contact Support", "sup:contact", "success")],
+        [ibtn("🐞 Report a Problem", "sup:bug", "danger")],
+        [ibtn("❓ FAQ", "sup:faq", "primary"),
+         ibtn("🎫 My Tickets", "sup:tickets", "primary")],
     ])
 
 
@@ -364,12 +381,7 @@ async def leaderboard(message: Message):
 @dp.message(Command("risk"))
 @dp.message(F.text == "⚙️ Risk Level")
 async def risk_menu(message: Message):
-    current = get_risk(message.from_user.id)
-    kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(
-            text=("✔ " if key == current else "") + cfg["label"], callback_data=f"risk:{key}"
-        ) for key, cfg in RISK.items()
-    ]])
+    kb = risk_kb(get_risk(message.from_user.id))
     await message.answer(
         "⚙️ Choose your risk level\n\n"
         "🟢 Safe — lower targets\n🟡 Balanced — medium targets\n🔴 Risky — high targets",
@@ -386,12 +398,7 @@ async def risk_set(callback: CallbackQuery):
     with db() as con:
         con.execute("UPDATE users SET risk=? WHERE user_id=?", (key, callback.from_user.id))
     await callback.answer(f"Risk level: {RISK[key]['label']}")
-    kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(
-            text=("✔ " if k == key else "") + cfg["label"], callback_data=f"risk:{k}"
-        ) for k, cfg in RISK.items()
-    ]])
-    await callback.message.edit_reply_markup(reply_markup=kb)
+    await callback.message.edit_reply_markup(reply_markup=risk_kb(key))
 
 # ------------------------------------------------------------ support flow
 
