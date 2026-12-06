@@ -48,9 +48,9 @@ MAIN_KB = ReplyKeyboardMarkup(
 )
 
 RISK = {
-    "safe":     {"label": "🟢 Safe",     "target": (1.20, 1.80), "conf": (78, 95)},
-    "balanced": {"label": "🟡 Balanced", "target": (1.50, 3.00), "conf": (62, 88)},
-    "risky":    {"label": "🔴 Risky",    "target": (2.50, 6.00), "conf": (45, 75)},
+    "safe":     {"label": "Safe",     "target": (1.20, 1.80), "conf": (78, 95)},
+    "balanced": {"label": "Balanced", "target": (1.50, 3.00), "conf": (62, 88)},
+    "risky":    {"label": "Risky",    "target": (2.50, 6.00), "conf": (45, 75)},
 }
 
 FAQ_TEXT = (
@@ -537,7 +537,7 @@ async def risk_menu(message: Message):
     kb = risk_kb(get_risk(message.from_user.id))
     await message.answer(
         "⚙️ Choose your risk level\n\n"
-        "🟢 Safe — lower targets\n🟡 Balanced — medium targets\n🔴 Risky — high targets",
+        "Safe — lower targets\n Balanced — medium targets\n Risky — high targets",
         reply_markup=kb,
     )
 
@@ -591,7 +591,7 @@ async def sup_tickets(callback: CallbackQuery):
         ).fetchall()
     if not rows:
         return await callback.message.answer("🎫 You have no tickets yet.")
-    icons = {"open": "🟡 Open", "answered": "🟢 Answered", "closed": "⚪ Closed"}
+    icons = {"open": "Open", "answered": "Answered", "closed": "Closed"}
     parts = []
     for r in rows:
         block = f"#{r['id']} · {icons.get(r['status'], r['status'])}\n{r['message'][:120]}"
