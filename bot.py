@@ -41,9 +41,9 @@ MAIN_KB = ReplyKeyboardMarkup(
 )
 
 RISK = {
-    "safe":     {"label": "🟢 Safe",     "target": (1.20, 1.80), "conf": (78, 95)},
-    "balanced": {"label": "🟡 Balanced", "target": (1.50, 3.00), "conf": (62, 88)},
-    "risky":    {"label": "🔴 Risky",    "target": (2.50, 6.00), "conf": (45, 75)},
+    "safe":     {"label": "Safe",     "target": (1.20, 1.80), "conf": (78, 95)},
+    "balanced": {"label": "Balanced", "target": (1.50, 3.00), "conf": (62, 88)},
+    "risky":    {"label": "Risky",    "target": (2.50, 6.00), "conf": (45, 75)},
 }
 
 FAQ_TEXT = (
@@ -183,7 +183,7 @@ def make_signal(risk):
 
 def signal_text(sig_id, target, confidence, risk):
     return (
-        f"🧪 Demo Signal #{sig_id}\n\n"
+        f"🧪 Crash Signal #{sig_id}\n\n"
         f"✈️ Cash out at: {target}x\n"
         f"📈 Confidence: {confidence}%\n"
         f"🎚 Mode: {RISK[risk]['label']}\n"
