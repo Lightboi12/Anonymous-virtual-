@@ -384,7 +384,7 @@ async def risk_menu(message: Message):
     kb = risk_kb(get_risk(message.from_user.id))
     await message.answer(
         "⚙️ Choose your risk level\n\n"
-        "🟢 Safe — lower targets\n🟡 Balanced — medium targets\n🔴 Risky — high targets",
+        "Safe — lower targets\n Balanced — medium targets\n Risky — high targets",
         reply_markup=kb,
     )
 
@@ -438,7 +438,7 @@ async def sup_tickets(callback: CallbackQuery):
         ).fetchall()
     if not rows:
         return await callback.message.answer("🎫 You have no tickets yet.")
-    icons = {"open": "🟡 Open", "answered": "🟢 Answered", "closed": "⚪ Closed"}
+    icons = {"open": " Open", "answered": " Answered", "closed": " Closed"}
     parts = []
     for r in rows:
         block = f"#{r['id']} · {icons.get(r['status'], r['status'])}\n{r['message'][:120]}"
